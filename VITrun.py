@@ -35,6 +35,9 @@ test_data = DataLoader(test_dataset, batch_size=64, shuffle=False)
 # dropout: dropout 概率
 batch_size=64
 num_patches=49
+pat_len=4
+pat_wid=4
+patch_area=pat_wid*pat_len
 d_model=64
 num_epoches=10
 num_heads=8
@@ -80,9 +83,18 @@ for epoch in range(num_epoches):
         # 当前这版 ViT 代码里，patchify 逻辑是直接在训练脚本里做的：
         # (batch, 1, 28, 28) -> (batch, 49, 16)
         #
-        # 这里相当于把一张图按顺序重排成 49 个 patch，
-        # 每个 patch 的长度是 16
-        pred=MyViT(images.contiguous().view(images.size(0),num_patches,-1))
+        # 这里按空间位置切成 7x7 个 patch，
+        # 每个 patch 是一个真实的 4x4 局部区域
+        images=images.reshape(
+            images.size(0),
+            images.size(2)//pat_wid,
+            pat_wid,
+            images.size(3)//pat_len,
+            pat_len,
+        )
+        images=images.permute(0,1,3,2,4)
+        images=images.reshape(images.size(0),num_patches,patch_area)
+        pred=MyViT(images)
 
         # pred shape: (batch, 10)
         # labels shape: (batch,)

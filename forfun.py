@@ -42,10 +42,21 @@ def load_image_tensor(image_path: Path) -> torch.Tensor:
 
 def predict(model: ViT, image_tensor: torch.Tensor, device: torch.device) -> torch.Tensor:
     model = model.to(device)
-    image_tensor = image_tensor.to(device)
+    image_tensor = image_tensor.to(device).unsqueeze(0)
     num_patches = 49
     with torch.no_grad():
-        patches = image_tensor.view(1, num_patches, -1)
+        patches_per_side = int(num_patches ** 0.5)
+        patch_h = image_tensor.size(2) // patches_per_side
+        patch_w = image_tensor.size(3) // patches_per_side
+        patches = image_tensor.reshape(
+            image_tensor.size(0),
+            patches_per_side,
+            patch_h,
+            patches_per_side,
+            patch_w,
+        )
+        patches = patches.permute(0, 1, 3, 2, 4)
+        patches = patches.reshape(image_tensor.size(0), num_patches, patch_h * patch_w)
         logits = model(patches)
     return logits.squeeze(0).cpu()
 

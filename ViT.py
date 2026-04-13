@@ -1,10 +1,5 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.data import DataLoader
-import torchvision.datasets as datasets
-import torchvision.transforms as tf
-import torch.optim as optim
 import math
 
 
@@ -154,6 +149,7 @@ class MultiHead(nn.Module):
         # (batch, seq_len, d_model)
         image=image.transpose(2,1)
         image_combine_heads=image.contiguous().view(image.size(0),image.size(1),self.d_model)
+        #image_combine_heads=image.contiguous().view(image.size(0),image.size(1),self.d_model)
         return image_combine_heads
     
     def forward(self,image):
